@@ -1,4 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const RAW_API_BASE = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+const API_BASE_URL =
+  RAW_API_BASE ||
+  (typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "http://127.0.0.1:8000"
+    : "");
+
+
 
 const FOCUS_AREAS = [
   "Auto / Role-Aligned",
@@ -47,6 +56,74 @@ export default function App() {
   const [editableCv, setEditableCv] = useState(null);
   const [mailLang, setMailLang] = useState("tr");
   const [copied, setCopied] = useState(false);
+
+  const [bankEntries, setBankEntries] = useState([]);
+  const [bankLoading, setBankLoading] = useState(false);
+  const [bankSaving, setBankSaving] = useState(false);
+  const [bankMessage, setBankMessage] = useState("");
+  const [bankTitle, setBankTitle] = useState("");
+  const [bankType, setBankType] = useState("project");
+  const [bankRole, setBankRole] = useState("");
+  const [bankPeriod, setBankPeriod] = useState("");
+  const [bankSkills, setBankSkills] = useState("");
+  const [bankSummary, setBankSummary] = useState("");
+  const [bankHighlights, setBankHighlights] = useState("");
+
+  const loadCareerBank = async () => {
+    setBankLoading(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/career-bank`);
+      if (!res.ok) return;
+      const data = await res.json();
+      setBankEntries(Array.isArray(data.entries) ? data.entries : []);
+    } catch (_) {
+    } finally {
+      setBankLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCareerBank();
+  }, []);
+
+  const handleAddBankEntry = async (e) => {
+    e.preventDefault();
+    setBankMessage("");
+    if (bankTitle.trim().length < 2 || bankSummary.trim().length < 5) {
+      setBankMessage("Başlık ve en az 5 karakter özet girin.");
+      return;
+    }
+    setBankSaving(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/career-bank`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: bankTitle.trim(),
+          entry_type: bankType,
+          role_or_context: bankRole.trim(),
+          period: bankPeriod.trim(),
+          skills: bankSkills.split(",").map((s) => s.trim()).filter(Boolean),
+          summary: bankSummary.trim(),
+          highlights: bankHighlights.split("\n").map((h) => h.trim()).filter(Boolean),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Kayıt eklenemedi.");
+      setBankTitle("");
+      setBankRole("");
+      setBankPeriod("");
+      setBankSkills("");
+      setBankSummary("");
+      setBankHighlights("");
+      setBankMessage("Kayıt havuza eklendi.");
+      await loadCareerBank();
+    } catch (err) {
+      setBankMessage(err.message || "Kayıt eklenirken hata oluştu.");
+    } finally {
+      setBankSaving(false);
+    }
+  };
 
   const allFocusAreas = [...FOCUS_AREAS, ...customFocusAreas];
   const allLanguages = [...LANGUAGE_OPTIONS, ...customLanguages];
@@ -129,7 +206,7 @@ export default function App() {
       formData.append("language", language);
       formData.append("tone", tone);
 
-      const res = await fetch("http://127.0.0.1:8000/api/tailor", {
+      const res = await fetch(`${API_BASE_URL}/api/tailor`, {
         method: "POST",
         body: formData,
       });
@@ -657,6 +734,107 @@ export default function App() {
             </>
           )}
         </section>
+
+        <div className="lg:col-span-12 bg-white border border-teal-100 rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-teal-50 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Kariyer Havuzu (Career Bank)</h2>
+              <p className="text-xs text-slate-500">
+                Proje ve deneyim kayıtları ekleyerek /api/tailor akışına doğrulanmış bağlam sağla
+              </p>
+            </div>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+              {bankLoading ? "Yükleniyor..." : `${bankEntries.length} Kayıt`}
+            </span>
+          </div>
+
+          <form onSubmit={handleAddBankEntry} className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input
+              type="text"
+              value={bankTitle}
+              onChange={(e) => setBankTitle(e.target.value)}
+              placeholder="Başlık (Örn: NexCV RAG Pipeline)"
+              className="md:col-span-2 rounded-xl bg-teal-50/25 border border-slate-200 focus:bg-white focus:border-teal-500 focus:outline-none px-3 py-2 text-xs text-slate-800"
+            />
+            <select
+              value={bankType}
+              onChange={(e) => setBankType(e.target.value)}
+              className="rounded-xl bg-white border border-slate-200 focus:border-teal-500 focus:outline-none px-3 py-2 text-xs text-slate-800"
+            >
+              <option value="project">Proje (project)</option>
+              <option value="experience">Deneyim (experience)</option>
+            </select>
+            <input
+              type="text"
+              value={bankPeriod}
+              onChange={(e) => setBankPeriod(e.target.value)}
+              placeholder="Dönem (Örn: 2026)"
+              className="rounded-xl bg-white border border-slate-200 focus:border-teal-500 focus:outline-none px-3 py-2 text-xs text-slate-800"
+            />
+            <input
+              type="text"
+              value={bankRole}
+              onChange={(e) => setBankRole(e.target.value)}
+              placeholder="Rol / Bağlam (Örn: Backend / AI)"
+              className="rounded-xl bg-white border border-slate-200 focus:border-teal-500 focus:outline-none px-3 py-2 text-xs text-slate-800"
+            />
+            <input
+              type="text"
+              value={bankSkills}
+              onChange={(e) => setBankSkills(e.target.value)}
+              placeholder="Beceriler (virgülle: FastAPI, Python, React)"
+              className="md:col-span-3 rounded-xl bg-white border border-slate-200 focus:border-teal-500 focus:outline-none px-3 py-2 text-xs text-slate-800"
+            />
+            <textarea
+              rows={2}
+              value={bankSummary}
+              onChange={(e) => setBankSummary(e.target.value)}
+              placeholder="Kısa özet (ne yapıldı, hangi problem çözüldü?)"
+              className="md:col-span-2 rounded-xl bg-teal-50/25 border border-slate-200 focus:bg-white focus:border-teal-500 focus:outline-none px-3 py-2 text-xs text-slate-800"
+            />
+            <textarea
+              rows={2}
+              value={bankHighlights}
+              onChange={(e) => setBankHighlights(e.target.value)}
+              placeholder="Öne çıkan maddeler (her satıra bir madde)"
+              className="md:col-span-2 rounded-xl bg-teal-50/25 border border-slate-200 focus:bg-white focus:border-teal-500 focus:outline-none px-3 py-2 text-xs text-slate-800"
+            />
+            <div className="md:col-span-4 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-teal-800">{bankMessage}</span>
+              <button
+                type="submit"
+                disabled={bankSaving}
+                className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+              >
+                {bankSaving ? "Ekleniyor..." : "Havuza Kayıt Ekle"}
+              </button>
+            </div>
+          </form>
+
+          {bankEntries.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              {bankEntries.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-xl bg-teal-50/30 border border-teal-100 p-3 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">{item.title}</span>
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-teal-200 text-teal-700">
+                      {item.entry_type}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600">{item.summary}</p>
+                  {(item.skills || []).length > 0 && (
+                    <p className="text-[11px] text-teal-800 font-medium">
+                      {item.skills.join(" · ")}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );
