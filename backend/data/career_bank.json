@@ -1,0 +1,23 @@
+[
+  {
+    "id": "proj-nexcv-fullstack",
+    "title": "NexCV — Full-Stack AI Resume Tailoring & PDF Export",
+    "entry_type": "project",
+    "role_or_context": "Full-Stack Developer",
+    "period": "2026",
+    "summary": "Monorepo web application built with React/Vite and FastAPI that tailors resumes to target job descriptions via Gemini API and generates downloadable PDFs with fpdf2.",
+    "skills": [
+      "React",
+      "Vite",
+      "FastAPI",
+      "Python",
+      "Gemini API",
+      "fpdf2",
+      "Vercel"
+    ],
+    "highlights": [
+      "Designed REST endpoints (/health, /api/tailor, /api/export-pdf) separating LLM tailoring from PDF rendering.",
+      "Resolved local port/process binding conflicts (WinError 10048) and deployed a live demo on Vercel."
+    ]
+  }
+]

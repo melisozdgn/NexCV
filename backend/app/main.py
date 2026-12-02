@@ -1,6 +1,9 @@
-﻿import os
+import os
 import io
+from typing import Literal
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field
+from app.rag_store import EntryType, add_entry, list_entries, retrieve_relevant_entries
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from app.schemas import ApplicationPackage, TailoredCVData
@@ -22,7 +25,43 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-)@app.get("/health")
+)
+
+
+
+class CareerBankCreate(BaseModel):
+    title: str = Field(..., min_length=2)
+    entry_type: EntryType = "project"
+    summary: str = Field(..., min_length=5)
+    skills: list[str] = Field(default_factory=list)
+    highlights: list[str] = Field(default_factory=list)
+    role_or_context: str = ""
+    period: str = ""
+    entry_id: str | None = None
+
+
+@app.get("/api/career-bank")
+def get_career_bank():
+    entries = list_entries()
+    return {"count": len(entries), "entries": entries}
+
+
+@app.post("/api/career-bank", status_code=201)
+def create_career_bank_entry(payload: CareerBankCreate):
+    created = add_entry(
+        title=payload.title,
+        entry_type=payload.entry_type,
+        summary=payload.summary,
+        skills=payload.skills,
+        highlights=payload.highlights,
+        role_or_context=payload.role_or_context,
+        period=payload.period,
+        entry_id=payload.entry_id,
+    )
+    return {"status": "created", "entry": created}
+
+
+@app.get("/health")
 def health_check():
     return {"status": "ok"}
 
@@ -42,12 +81,14 @@ async def tailor_application(
         raise HTTPException(status_code=400, detail="PDF dosyasi 3 MB limitini asiyor.")
     try:
         cv_text = extract_text_from_pdf_bytes(file_bytes)
+        retrieved_entries = retrieve_relevant_entries(job_description, top_k=3)
         return analyze_and_tailor_cv(
             cv_text=cv_text,
             job_description=job_description,
             focus_area=focus_area,
             language=language,
             tone=tone,
+            career_bank_entries=retrieved_entries,
         )
     except PDFParseError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

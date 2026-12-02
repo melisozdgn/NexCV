@@ -2,6 +2,8 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+import json
+from typing import Any
 from app.schemas import ApplicationPackage
 
 load_dotenv()
@@ -41,6 +43,7 @@ def analyze_and_tailor_cv(
     language: str = "auto",
     tone: str = "ats_corporate",
     model_name: str = "gemini-3.5-flash-lite",
+    career_bank_entries: list[dict[str, Any]] | None = None,
 ) -> ApplicationPackage:
     """CV metni ve iş ilanı için yapılandırılmış başvuru paketi üretir."""
     api_key = os.getenv("GEMINI_API_KEY")
@@ -49,12 +52,18 @@ def analyze_and_tailor_cv(
 
     try:
         client = genai.Client(api_key=api_key)
+        bank_block = (
+            json.dumps(career_bank_entries, ensure_ascii=False, indent=2)
+            if career_bank_entries
+            else "[]"
+        )
         prompt = (
             f"=== TERCİHLER ===\n"
             f"Odak Alanı (focus_area): {focus_area}\n"
             f"CV / Çıktı Dili (language): {language}\n"
             f"Anlatım Tonu (tone): {tone}\n\n"
             f"=== ADAYIN MEVCUT CV METNİ ===\n{cv_text}\n\n"
+            f"=== CAREER BANK (RETRIEVED RELEVANT RECORDS) ===\n{bank_block}\n\n"
             f"=== HEDEF İŞ İLANI ===\n{job_description}"
         )
 
