@@ -14,14 +14,14 @@ app = FastAPI(title="NexCV API")
 
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
 default_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "https://nexcv-mu.vercel.app"]
-allowed_origins = [o.strip().rstrip(/) for o in allowed_origins_env.split(,) if o.strip()] or default_origins
+allowed_origins = [o.strip().rstrip('/') for o in allowed_origins_env.split(',') if o.strip()] or default_origins
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=[*],
-    allow_headers=[*],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )@app.get("/health")
 def health_check():
     return {"status": "ok"}
