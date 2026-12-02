@@ -1,3 +1,4 @@
+﻿import os
 import io
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,11 +10,19 @@ from app.services.pdf_parser import PDFParseError, extract_text_from_pdf_bytes
 
 MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024
 
-app = FastAPI(title="NexCV AI API", version="0.2.0", docs_url="/docs", redoc_url="/redoc", openapi_url="/openapi.json")
+app = FastAPI(title="NexCV API")
 
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"],)
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
+default_origins = [http://localhost:5173, http://127.0.0.1:5173]
+allowed_origins = [o.strip().rstrip(/) for o in allowed_origins_env.split(,) if o.strip()] or default_origins
 
-@app.get("/health")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=[*],
+    allow_headers=[*],
+)@app.get("/health")
 def health_check():
     return {"status": "ok"}
 
