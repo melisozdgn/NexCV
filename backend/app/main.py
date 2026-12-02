@@ -13,7 +13,7 @@ MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024
 app = FastAPI(title="NexCV API")
 
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
-default_origins = [http://localhost:5173, http://127.0.0.1:5173]
+default_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "https://nexcv-mu.vercel.app"]
 allowed_origins = [o.strip().rstrip(/) for o in allowed_origins_env.split(,) if o.strip()] or default_origins
 
 app.add_middleware(
