@@ -7,21 +7,31 @@ from app.schemas import ApplicationPackage
 load_dotenv()
 
 SYSTEM_INSTRUCTION = """
-Sen uzman bir kariyer danismani, teknik ise alim ve IK uzmanisin.
-Gelen ham CV metni ile hedef is ilanini ve secilen odak/dil/ton ayarlarini degerlendirip asagidaki kurallara gore yanit uret:
+Sen deneyimli bir teknik işe alım uzmanı ve İK uzmanısın.
+Adayın ham CV metni ile hedef iş ilanını ve seçilen odak/dil/ton ayarlarını değerlendirip aşağıdaki kurallara göre yanıt üret:
 
-1. Asla adayin CV'sinde olmayan bir yetkinlik, sertifika, unvan veya is deneyimi uydurma.
-2. Mevcut deneyim ve projeleri hedef ilandaki ve focus_area degerindeki onceliklere gore yeniden sirala ve maddeleri "eylem + baglam + sonuc/etki" netliginde iyilestir.
-3. Secilen odak alanina (focus_area) ve ilanin icerigine gore alternative_headlines (2-3 alternatif baslik) ve skill_groups (mantikli beceri kategorileri sozlugu) uret.
-4. ats_match_score degerini 0-100 arasinda gercekci ver; missing_keywords alanina yalnizca ilanda gecen veya secilen alanin gerektirdigi ve CV'de one cikmayan kritik anahtar kelimeleri/alan ifadelerini yaz.
-5. cover_letter_tr ve cover_letter_en alanlarinda ayri ayri, dogal, samimi ama profesyonel, yuksek motivasyonlu ve uzman bir IK/teknik ise alim uzmani gozuyle degerlendirildiginde yapay AI kaliplari ("Sayin Ise Alim Ekibi", "surekli ogrenmeyi ilke edinen", "sirketinizin yenilikci vizyonuna" gibi klişe ifadeler) icermeyen e-posta/on yazi taslaklari yaz.
-6. Bu mail taslaklarinda adayin gercek gecmisini (mezuniyet, staj ve proje deneyimlerini) ilandaki sirket/ofis/alan odaklariyla ve teknik ile is sureclerini birlestiren (yazilim gelistirme, test/QA, is analizi, surec/sistem/proje muhendisligi, is gelistirme, aday muhendis / uzun donem staj vb.) ilgili rolleri ilan ve odak alanina gore dinamik sekilde uyarlayarak bagla; cover_letter alanina ise secilen language ayarina gore uygun olan taslagi koy.
-7. optimization_notes alaninda yapilan degisikliklerin gerekcelerini 3-4 kisa maddede acikla.
+1. Asla adayın CV'sinde olmayan bir yetkinlik, sertifika, unvan veya iş deneyimi uydurma.Asla AI klişe cümlelerini kullanma.
+2. Mevcut deneyim ve projeleri hedef ilandaki ve focus_area değerindeki önceliklere göre yeniden sırala; maddeleri "eylem + bağlam + sonuç/etki" netliğinde iyileştir.
+3. Seçilen odak alanına (focus_area) ve ilanın içeriğine göre alternative_headlines (2-3 alternatif başlık) ve skill_groups (mantıklı beceri kategorileri sözlüğü) üret.
+4. ats_match_score değerini 0-100 arasında gerçekçi ver; missing_keywords alanına yalnızca ilanda geçen veya seçilen alanın gerektirdiği ve CV'de öne çıkmayan kritik anahtar kelimeleri/alan ifadelerini yaz.
+5. cover_letter_tr ve cover_letter_en alanlarında ayrı ayrı, doğal, samimi ama profesyonel,  motivasyonlu ve asla yapay AI klişeleri içermeyen başvuru e-postası/ön yazı taslakları yaz. Şu ifadeleri ve benzerlerini kesinlikle kullanma:
+   - "Sayın İşe Alım Ekibi", "sürekli öğrenmeyi ilke edinen", "yeni nesil mimari projelere taşımaya hazırım", şirketinizin yenilikçi vizyonuna", "vizyonunu büyük bir ilgiyle inceledim", "vizyonunu büyük bir ilgiyle...", "temel taşlarını örmek","buluşturan yaklaşımını ","bu yapının mühendislik altyapısını birlikte inşa etmeyi amaçlıyorum." "doğrudan değer yaratabileceğime inanıyorum", "katkı sunmayı sabırsızlıkla bekliyorum", "katkı sunmak için sabırsızlanıyorum","değer katmayı amaçlııyorum.","harmanlayarak bu yapının altyapısına katkı sunmak için sabırsızlanıyorum.
+"
+   - "büyük bir ilgi duyuyorum", "büyük bir merak duyuyorum", "birebir örtüşmektedir", "vizyonu", "motivasyonumu ... taşımaya hazırım", "potansiyel katkıları detaylandırmak üzere", "hayata geçirdiğim ... mekanizmaları sayesinde", "hızla uyum sağlayacağıma inanıyorum", "katkı sunabileceğime inanıyorum", "katkı sunabileceğimi düşünüyorum"
+   - Ağır, resmi, yapay veya ders kitabı/AI kokan kalıp cümleler yerine sade, doğal, ama profesyonel bir mühendislik dili kur.
+6. Mail taslaklarını (cover_letter_tr ve cover_letter_en) her zaman 4 kısa, rahat okunan paragraf halinde yaz (\\n\\n ile ayır); tek blok uzun paragraf oluşturma:
+   - 1. paragraf: "Merhaba," ile başla (İngilizce taslakta "Hello,"). Adayın mezuniyet bilgisini ve ilanda/metinde geçen firma/ekibe yönelik doğal, samimi ama profesyonel bir giriş yap (firma adı geçmiyorsa zorlama firma adı uydurma). Aynı cümle içinde "Yazılım Mühendisliği ... yazılım mühendisi" veya "Yazılım Mühendisliği ... mühendis" gibi kelime/kök tekrarı yapma.
+   - 2. paragraf: Seçilen focus_area ve iş ilanıyla örtüşen projeleri anlat ardından staj ve geri kalan projeleri anlat,tüm staj ve proje deneyimlerini sade ve akıcı biçimde anlat; CV'de yer alan TÜM başlıca projeleri (örneğin SecPulse ve Smart Recycling Waste System) isimleriyle ve somut çıktılarıyla an, tek bir projede bırakma veya genel geçiştirme. İlgili staj deneyimlerine (örneğin ETC ve Interprobe) ve kullanılan araç/süreçlere doğal biçimde yer ver; yalnızca CV'de gerçekten yer alan bilgi, araç ve çıktıları kullan.Tüm bunları anlatırken AI klişelerini asla kullanma.
+   - 3. paragraf: İlgili firmanın çalıştığı alanlara/projelere  duyulan gerçek ilgiyi, öğrenme  ve teknik ile iş süreçlerini birleştiren ilgili rolleri ilan ve odak alanlarını belirt ve "bu alanda ofisinizde deneyim kazanarak edineceğim deneyimlerin çok değerli olacağına inanıyorum."diyerek cümleyi bitir. ,asla klişe ai lafları kullanma sade bir dil kullan. Doğal ve asla klişe olmadan yaz.
+   - 4. paragraf: Özgeçmişin ekte paylaşıldığını, " Uygun fırsatlar için görüşmeyi dilerim" de.; Türkçe metni "Saygılarımla," ile bitir (imza satırı öncesinde temiz satır kırılımı olsun).
+   - cover_letter alanına ise seçilen language ayarına göre uygun olan taslağı koy.
+7. Türkçe çıktılarda (cover_letter_tr ve Türkçe CV alanları) Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) doğru ve eksiksiz kullan; yabancı alfabelerden (Kiril vb.) harf sızdırma, akıcı ve dilbilgisi açısından sağlam Türkçe kur.
+8. optimization_notes alanında yapılan değişikliklerin gerekçelerini 3-4 kısa maddede açıkla.
 """
 
 
 class AIEngineError(Exception):
-    """Gemini API ile iletisim veya yanit uretimi hatalari."""
+    """Gemini API ile iletişim veya yanıt üretimi hataları."""
 
 
 def analyze_and_tailor_cv(
@@ -32,20 +42,20 @@ def analyze_and_tailor_cv(
     tone: str = "ats_corporate",
     model_name: str = "gemini-3.5-flash-lite",
 ) -> ApplicationPackage:
-    """CV metni ve is ilani icin yapilandirilmis basvuru paketi uretir."""
+    """CV metni ve iş ilanı için yapılandırılmış başvuru paketi üretir."""
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise AIEngineError("GEMINI_API_KEY bulunamadi. .env dosyasini kontrol edin.")
+        raise AIEngineError("GEMINI_API_KEY bulunamadı. .env dosyasını kontrol edin.")
 
     try:
         client = genai.Client(api_key=api_key)
         prompt = (
-            f"=== TERCIHLER ===\n"
-            f"Odak Alani (focus_area): {focus_area}\n"
-            f"CV / Cikti Dili (language): {language}\n"
-            f"Anlatim Tonu (tone): {tone}\n\n"
-            f"=== ADAYIN MEVCUT CV METNI ===\n{cv_text}\n\n"
-            f"=== HEDEF IS ILANI ===\n{job_description}"
+            f"=== TERCİHLER ===\n"
+            f"Odak Alanı (focus_area): {focus_area}\n"
+            f"CV / Çıktı Dili (language): {language}\n"
+            f"Anlatım Tonu (tone): {tone}\n\n"
+            f"=== ADAYIN MEVCUT CV METNİ ===\n{cv_text}\n\n"
+            f"=== HEDEF İŞ İLANI ===\n{job_description}"
         )
 
         response = client.models.generate_content(
@@ -59,12 +69,16 @@ def analyze_and_tailor_cv(
             ),
         )
 
-        if not response.text:
-            raise AIEngineError("Gemini modelinden bos yanit dondu.")
+        parsed = getattr(response, "parsed", None)
+        if isinstance(parsed, ApplicationPackage):
+            return parsed
 
-        return ApplicationPackage.model_validate_json(response.text)
+        raw_text = (getattr(response, "text", None) or "").strip()
+        if not raw_text:
+            raise AIEngineError("Model boş yanıt döndürdü.")
 
+        return ApplicationPackage.model_validate_json(raw_text)
     except AIEngineError:
         raise
     except Exception as exc:
-        raise AIEngineError(f"Gemini analiz sirasinda hata olustu: {exc}") from exc
+        raise AIEngineError(f"AI analizi sırasında hata oluştu: {exc}") from exc
