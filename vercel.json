@@ -1,0 +1,1 @@
+{"rewrites":[{"source":"/api/(.*)","destination":"https://nexcv-backend-b6tq.onrender.com/api/$1"}]} 
