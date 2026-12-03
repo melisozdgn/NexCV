@@ -104,3 +104,5 @@ async def export_tailored_cv_pdf(cv_data: TailoredCVData):
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{safe_name}_Tailored.pdf"'},
     )
+from app.email_routes import router as email_router
+app.include_router(email_router)

@@ -19,5 +19,84 @@
       "Designed REST endpoints (/health, /api/tailor, /api/export-pdf) separating LLM tailoring from PDF rendering.",
       "Resolved local port/process binding conflicts (WinError 10048) and deployed a live demo on Vercel."
     ]
+  },
+  {
+    "id": "exp-etc-swe",
+    "title": "Software Engineering Intern",
+    "entry_type": "experience",
+    "role_or_context": "ETC (Environmental Tectonics Corp) - Ankara",
+    "period": "Jan - Feb 2026",
+    "summary": "Built modular desktop workflows in C++ and Qt/QML using OOP, MVC, and SOLID principles, integrated Redmine REST APIs with JSON persistence, and standardized Docker dev/test environments.",
+    "skills": [
+      "C++",
+      "Qt",
+      "QML",
+      "OOP",
+      "MVC",
+      "SOLID",
+      "REST API",
+      "JSON",
+      "Docker"
+    ],
+    "highlights": []
+  },
+  {
+    "id": "exp-interprobe-swe",
+    "title": "Software Engineering Intern",
+    "entry_type": "experience",
+    "role_or_context": "INTERPROBE - Ankara",
+    "period": "July - Aug 2025",
+    "summary": "Developed full-stack enterprise task management features with Java, Spring Boot, React.js, and PostgreSQL, translating business requirements into user stories and REST APIs in Agile/Jira.",
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "React.js",
+      "PostgreSQL",
+      "REST API",
+      "Agile",
+      "Jira",
+      "Testing"
+    ],
+    "highlights": []
+  },
+  {
+    "id": "proj-srws",
+    "title": "Smart Recycling Waste System (SRWS)",
+    "entry_type": "project",
+    "role_or_context": "Full-Stack & Computer Vision Mobile App",
+    "period": "2025",
+    "summary": "Built a Flutter cross-platform waste classification app connected to ASP.NET Core, Entity Framework Core, and FastAPI services over PostgreSQL, integrated with YOLO waste detection and Docker Compose CI/CD.",
+    "skills": [
+      "Flutter",
+      ".NET 8",
+      "ASP.NET Core",
+      "Entity Framework Core",
+      "FastAPI",
+      "PostgreSQL",
+      "YOLO",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "highlights": []
+  },
+  {
+    "id": "proj-logguard",
+    "title": "LogGuard | Security Incident Analysis & GRC Platform",
+    "entry_type": "project",
+    "role_or_context": "AI Security & Compliance System",
+    "period": "2025 - 2026",
+    "summary": "Built an AI security incident triage and GRC platform mapping incidents to ISO 27001 and KVKK controls through vector RAG, Pydantic-validated workflows, modular REST APIs, and automated pytest suites.",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "LLMs",
+      "RAG",
+      "Vector Search",
+      "Pydantic",
+      "pytest",
+      "ISO 27001",
+      "KVKK"
+    ],
+    "highlights": []
   }
 ]
